@@ -4,12 +4,13 @@
 
 ITMan은 회사(그룹) 단위로 IT 자산과 그 자산을 사용하는 임직원 정보를 한곳에서 관리하는 웹 애플리케이션입니다.
 노트북, 모니터, 소프트웨어 라이선스 같은 자산의 구매 정보, 위치, 상태, 사용자를 등록하고, 자산이 바뀔 때마다 이력을 남깁니다.
-대시보드에서는 상태별 자산 현황을 차트로 보여 줍니다.
+대시보드에서는 상태별 자산 수와 최근 변경 이력을 한눈에 보여 줍니다.
 
 ---
 
 ## 목차
 
+- [스크린샷](#스크린샷)
 - [주요 기능](#주요-기능)
 - [기술 스택](#기술-스택)
 - [아키텍처](#아키텍처)
@@ -17,6 +18,22 @@ ITMan은 회사(그룹) 단위로 IT 자산과 그 자산을 사용하는 임직
 - [시작하기](#시작하기)
 - [사용 방법](#사용-방법)
 - [라이선스](#라이선스)
+
+---
+
+## 스크린샷
+
+> 화면에 보이는 회사, 직원, 자산은 모두 시연용 가상 데이터입니다.
+
+| 로그인 | 그룹(회사) 선택 |
+| --- | --- |
+| ![로그인](docs/screenshots/01-login.png) | ![그룹 선택](docs/screenshots/02-group.png) |
+| **대시보드** | **자산 목록** |
+| ![대시보드](docs/screenshots/03-dashboard.png) | ![자산 목록](docs/screenshots/04-asset-list.png) |
+| **자산 상세** | **자산 등록** |
+| ![자산 상세](docs/screenshots/05-asset-detail.png) | ![자산 등록](docs/screenshots/06-asset-register.png) |
+| **직원 관리** | |
+| ![직원 관리](docs/screenshots/07-employee-list.png) | |
 
 ---
 
@@ -43,7 +60,7 @@ ITMan은 회사(그룹) 단위로 IT 자산과 그 자산을 사용하는 임직
 - 임직원별 보유 자산 확인
 
 ### 대시보드
-- 상태별 자산 수를 Google Charts로 보여 주고, 최근 자산 변경 이력을 함께 표시합니다.
+- 자산 상태별 수량과 최근 자산 변경 이력을 한 화면에 보여 줍니다.
 
 ---
 
@@ -55,7 +72,7 @@ ITMan은 회사(그룹) 단위로 IT 자산과 그 자산을 사용하는 임직
 | Framework | 전자정부 표준프레임워크(eGovFramework) 4.2.0, Spring Framework 5.3.27 (Spring MVC) |
 | Persistence | MyBatis (eGovFramework `psl.dataaccess`), Apache Commons DBCP2 |
 | Database | MySQL 8 (Oracle 매퍼 일부 포함) |
-| View | JSP, JSTL, jQuery, Google Charts |
+| View | JSP, JSTL, jQuery |
 | Security | Spring Security Crypto (BCrypt), 세션 기반 인증 |
 | Mail | JavaMail (`spring-context-support`, `javax.mail`) |
 | Build / WAS | Maven (WAR 패키징), Apache Tomcat 9 |
@@ -66,17 +83,7 @@ ITMan은 회사(그룹) 단위로 IT 자산과 그 자산을 사용하는 임직
 
 전자정부 표준프레임워크의 계층형 구조인 **Controller → Service → DAO → MyBatis Mapper**를 따릅니다.
 
-```mermaid
-flowchart LR
-    B[Browser<br/>JSP · jQuery · Google Charts] -->|*.do| DS[DispatcherServlet]
-    DS --> C[Controller<br/>itman.*.web]
-    C --> S[Service / ServiceImpl<br/>itman.*.service]
-    S --> D[DAO<br/>EgovComAbstractDAO]
-    D --> M[MyBatis Mapper XML<br/>*_SQL_mysql.xml]
-    M --> DB[(MySQL)]
-    S --> MAIL[JavaMailSender<br/>SMTP]
-    C --> V[JSP View<br/>/WEB-INF/jsp/itman]
-```
+![ITMan Architecture](docs/images/architecture.png)
 
 - **요청 흐름**: 모든 요청은 `*.do`로 매핑되고, `UrlBasedViewResolver`가 `/WEB-INF/jsp/` 아래의 JSP를 렌더링합니다.
 - **설정**: 루트 컨텍스트는 `classpath*:egovframework/spring/com/context-*.xml`, 서블릿 컨텍스트는 `WEB-INF/config/egovframework/springmvc/egov-com-servlet.xml`에서 불러옵니다.
@@ -108,6 +115,7 @@ flowchart LR
 ```text
 DRINK2/
 ├── pom.xml
+├── docs/                             # README용 스크린샷, 아키텍처 이미지
 └── src/main/
     ├── java/egovframework/
     │   ├── itman/                    # ITMan 업무 모듈
